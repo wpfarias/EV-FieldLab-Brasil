@@ -1,0 +1,21 @@
+{
+  "name": "ev-fieldlab-brasil-v7",
+  "version": "7.1.0",
+  "private": false,
+  "description": "Simulador educacional de campos eletromagnéticos em veículos elétricos",
+  "scripts": {
+    "test": "node tests/testes_exposicao.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SEU-USUARIO/EV-FieldLab-Brasil.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SEU-USUARIO/EV-FieldLab-Brasil/issues"
+  },
+  "homepage": "https://github.com/SEU-USUARIO/EV-FieldLab-Brasil#readme"
+}
