@@ -8,7 +8,7 @@ Esta distribuição contém a versão v7 com os gráficos de exposição tempora
 - Campos magnéticos de baixa frequência: fontes HV, motor, carregador e eletrônica auxiliar.
 - Campos elétricos de radiofrequência: Wi‑Fi e Bluetooth.
 
-[📖 Guia de utilização](docs/GUIA_RAPIDO_EV_FIELDLAB.png)
+[📖 Guia passo a passo](docs/GUIA_RAPIDO_EV_FIELDLAB.png)
 
 ## Estrutura
 
