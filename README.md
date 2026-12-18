@@ -2,9 +2,13 @@
 
 Aplicação educacional para simulação e visualização de campos eletromagnéticos associados a veículos elétricos.
 
+[▶️ ABRIR APLICATIVO](https://wpfarias.github.io/EV-FieldLab-Brasil/app/index.html)
+
 Esta distribuição contém a versão v7 com os gráficos de exposição temporal separados por grandeza física:
 - Campos magnéticos de baixa frequência: fontes HV, motor, carregador e eletrônica auxiliar.
 - Campos elétricos de radiofrequência: Wi‑Fi e Bluetooth.
+
+[📖 Guia de utilização](docs/GUIA_RAPIDO_EV_FIELDLAB.png)
 
 ## Estrutura
 
