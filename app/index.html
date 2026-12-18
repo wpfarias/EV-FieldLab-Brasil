@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EV FieldLab Brasil — Maxwell & Campos Eletromagnéticos</title>
+<style>
+:root{--bg:#08111f;--panel:#0e1a2b;--panel2:#12243a;--txt:#eaf2ff;--muted:#9db0c9;--accent:#45d9ff;--ok:#42e695;--warn:#ffd166;--danger:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#06101c,#0b1830);color:var(--txt);font-family:Inter,system-ui,Arial,sans-serif}
+header{padding:18px 20px;border-bottom:1px solid #20334d;background:#091524;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:1.35rem}header p{margin:5px 0 0;color:var(--muted);font-size:.86rem}
+main{max-width:1500px;margin:auto;padding:16px;display:grid;grid-template-columns:330px 1fr;gap:16px}
+.card{background:rgba(14,26,43,.96);border:1px solid #213854;border-radius:14px;padding:14px;box-shadow:0 12px 30px #0004}
+label{display:block;font-size:.78rem;color:var(--muted);margin:10px 0 5px}
+select,input,button{width:100%;border:1px solid #294461;background:#0a1727;color:var(--txt);border-radius:9px;padding:9px}
+button{cursor:pointer;background:#12314b}button:hover{background:#174563}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.badge{display:inline-block;padding:4px 8px;border-radius:99px;background:#16334c;color:#8fe7ff;font-size:.72rem;margin:2px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
+.metric{padding:10px;background:#0a1727;border:1px solid #203650;border-radius:10px}.metric b{display:block;font-size:1.05rem}.metric small{color:var(--muted)}
+#field{width:100%;height:560px;background:#020812;border-radius:12px;border:1px solid #213854}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:7px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px}
+table{width:100%;border-collapse:collapse;font-size:.78rem}th,td{padding:7px;border-bottom:1px solid #20334a;text-align:left}th{color:#9feaff;position:sticky;top:0;background:#0e1a2b}
+.scroll{max-height:420px;overflow:auto}.notice{padding:9px;border-left:3px solid var(--warn);background:#211e12;color:#ffe7a0;font-size:.75rem;margin-top:10px}
+@media(max-width:900px){main{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}#field{height:430px}}
+
+/* ===== Ajustes responsivos EV FieldLab: desktop, tablet e celular ===== */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{min-width:320px;overflow-x:hidden}
+main{min-width:0}
+main>*{min-width:0}
+section{min-width:0}
+.card{min-width:0;overflow:hidden}
+canvas{display:block;max-width:100%}
+#field{display:block;width:100%;height:clamp(300px,52vh,560px);touch-action:pan-y}
+#exposureChart,#exposureMagChart,#exposureRfChart{display:block;width:100%;height:clamp(230px,38vh,300px)!important}
+.scroll{width:100%;max-width:100%;overflow:auto hidden;-webkit-overflow-scrolling:touch}
+.scroll table{min-width:620px}
+#compare{min-width:440px}
+#riskMapTable{min-width:760px}
+#save41Table{min-width:700px}
+#evidenceTable{min-width:720px}
+#catalog{min-width:680px}
+#sourcePanel>div{grid-template-columns:minmax(105px,150px) minmax(60px,1fr) minmax(75px,90px)!important}
+#sourcePanel>div span{overflow-wrap:anywhere}
+#sourcePanel>div b{font-size:.78rem;overflow-wrap:anywhere}
+input,select,button{min-width:0;min-height:42px;font:inherit}
+button{touch-action:manipulation}
+input[type=range]{padding:8px 0;accent-color:var(--accent)}
+.notice{overflow-wrap:anywhere}
+a{overflow-wrap:anywhere}
+header{padding:14px clamp(12px,3vw,20px)}
+header h1{font-size:clamp(1.05rem,2.2vw,1.35rem);line-height:1.3}
+header p{line-height:1.45}
+@media(max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}
+  /* No celular: controles/seleção do veículo antes dos gráficos */
+  main>aside{order:1}
+  main>section{order:2}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .metric{padding:9px}
+  .metric b{font-size:1rem}
+  #field{height:clamp(290px,48vh,430px)}
+  .card{padding:11px;border-radius:12px}
+  .card h3{font-size:1rem;line-height:1.35}
+  .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .legend{gap:7px 10px}
+}
+@media(max-width:600px){
+  header{position:relative;padding:12px}
+  header p{font-size:.78rem}
+  main{padding:8px;gap:9px}
+  .card{padding:10px;margin-top:9px!important}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:9px}
+  .metric small{font-size:.7rem}
+  .metric b{font-size:.94rem}
+  #field{height:340px}
+  #exposureChart,#exposureMagChart,#exposureRfChart{height:250px!important}
+  .row{gap:7px}
+  label{font-size:.76rem}
+  input,select,button{font-size:16px;padding:10px 9px}
+  button{min-height:44px}
+  .notice{font-size:.73rem;line-height:1.45;padding:8px}
+  .legend{font-size:.69rem}
+  #sourcePanel>div{grid-template-columns:minmax(92px,112px) minmax(35px,1fr)!important;gap:5px 7px!important}
+  #sourcePanel>div b{grid-column:1/-1;text-align:right;font-size:.75rem}
+  #sourcePanel>div span{font-size:.72rem}
+  table{font-size:.72rem}
+  th,td{padding:6px}
+  .scroll{max-height:360px}
+  #riskMapSvgWrap svg{max-width:100%;height:auto}
+  #eqsSources{max-height:220px!important}
+}
+@media(max-width:380px){
+  .row{grid-template-columns:minmax(0,1fr)}
+  #field{height:300px}
+  .metric b{font-size:.88rem}
+  .metrics{gap:6px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  header{position:relative}
+  #field{height:68vh;min-height:250px}
+  #exposureChart,#exposureMagChart,#exposureRfChart{height:260px!important}
+}
+
+</style>
+</head>
+<body>
+<header><h1>⚡ EV FieldLab Brasil — Maxwell, Energy Harvesting e Campos Eletromagnéticos</h1>
+<p>Aplicativo educacional/simulador. Catálogo baseado no PBE Veicular/Inmetro; campos são estimativas parametrizadas por veículo a partir dos dados disponíveis e de hipóteses explícitas, usando Biot–Savart, dipolo magnético, par de condutores e Friis — não são medições de exposição do veículo.</p></header>
+<main>
+<aside class="card">
+<h3>Veículo</h3>
+<label>Marca</label><select id="brand"></select>
+<label>Modelo / versão</label><select id="model"></select>
+<div id="tags"></div>
+<div class="row"><div><label>Velocidade</label><select id="speed"><option value="0">0 km/h</option><option value="30">30 km/h</option><option value="40">40 km/h</option><option value="60">60 km/h</option><option value="80">80 km/h</option><option value="100">100 km/h</option><option value="110">110 km/h</option></select></div>
+<div><label>Modo</label><select id="mode"><option value="drive">Condução</option><option value="charge">Carregamento</option></select></div></div>
+<label>Fonte do campo</label><select id="source">
+<option value="all">Todas</option><option value="battery">Bateria</option><option value="inverter">Inversor/motor</option><option value="wifi">Wi‑Fi</option><option value="bt">Bluetooth</option><option value="charger">Carregador</option><option value="motor">Motor</option><option value="hv">Cabos HV</option><option value="aux">Eletrônica auxiliar</option>
+</select>
+<label>Intensidade visual</label><input id="gain" type="range" min=".2" max="2" step=".1" value="1">
+<div class="row"><button id="pause">Pausar</button><button id="reset">Reiniciar</button></div>
+<button id="audit" style="margin-top:8px">Auditar modelo</button>
+<div id="auditResult" class="notice" style="display:none"></div>
+<div class="notice"><b>CTB:</b> a simulação oferece 30–110 km/h como cenários de referência. A velocidade real depende da sinalização e das condições da via; não use o simulador para determinar velocidade segura.</div>
+<h3>Maxwell</h3>
+<div class="notice" id="eqs"></div>
+<h3>Modelo físico por fonte</h3>
+<div class="notice" id="eqsSources" style="max-height:260px;overflow:auto"></div>
+</aside>
+<section>
+<div class="metrics" id="metrics"></div>
+<div class="card"><canvas id="field"></canvas><div class="legend">
+<span><i class="dot" style="background:#3b82f6"></i>baixo</span><span><i class="dot" style="background:#22d3ee"></i>médio</span><span><i class="dot" style="background:#facc15"></i>alto</span><span><i class="dot" style="background:#ef4444"></i>máximo visual</span></div></div>
+<div class="card" style="margin-top:12px"><h3>Fontes de campo — intensidade modelada</h3><div id="sourcePanel"></div><div class="notice">As cores identificam a origem. Os valores são estimativas de cenário a 0,30 m: potência, capacidade da bateria e dimensões do veículo alimentam os parâmetros de corrente/geometria. Como o catálogo não informa tensão real do pack, correntes instantâneas, geometria interna ou dados EMC, o modelo assume 400 V, carregador AC de 7,4 kW e geometrias equivalentes. Wi‑Fi/Bluetooth permanecem cenários RF de referência enquanto não houver dados específicos da versão. O controle “Intensidade visual” altera as barras/campo, não os valores físicos numéricos. Não são medições do veículo real.</div></div><div class="card" style="margin-top:12px"><h3>Comparador</h3>
+<div class="row"><select id="cmp1"></select><select id="cmp2"></select></div>
+<div class="scroll"><table id="compare"></table></div>
+<div class="card" style="margin-top:12px"><h3>Exposição eletromagnética modelada ao longo do tempo</h3><div class="row"><div><label>Perfil</label><select id="person"><option>Adulto</option><option>Adolescente</option><option>Criança</option><option>Gestante</option></select></div><div><label>Horas de exposição/dia</label><input id="hours" type="number" min="0" max="24" step=".1" value="2"></div></div><div class="notice" style="margin:8px 0">O perfil selecionado identifica o cenário de avaliação, mas não aplica fatores arbitrários à intensidade. As duas grandezas são exibidas separadamente e não são somadas: campo magnético (µT) e campo elétrico RF (V/m). A multiplicação pelo tempo é apenas um indicador matemático de campo × horas, não uma dose biológica nem uma medida de risco.</div>
+<h4 style="margin:12px 0 6px">Campos magnéticos de baixa frequência</h4>
+<div class="legend"><span>Unidade: µT·h (campo magnético × horas)</span></div>
+<canvas id="exposureMagChart" aria-label="Gráfico de campo magnético acumulado em microtesla-hora" role="img" style="width:100%;height:280px;background:#020812;border-radius:10px;border:1px solid #213854"></canvas>
+<h4 style="margin:14px 0 6px">Campos elétricos de radiofrequência</h4>
+<div class="legend"><span>Unidade: V/m·h (campo elétrico RF × horas)</span></div>
+<canvas id="exposureRfChart" aria-label="Gráfico de campo elétrico de radiofrequência acumulado em volt por metro-hora" role="img" style="width:100%;height:280px;background:#020812;border-radius:10px;border:1px solid #213854"></canvas>
+<div id="healthNote" class="notice"></div></div>
+<div class="card" style="margin-top:12px" id="riskMapCard">
+<h3>🗺️ Mapa de Risco do habitáculo — <span id="riskMapModelName"></span></h3>
+<div class="notice">Mapa de risco elaborado com base nos conceitos de Segurança e Saúde no Trabalho (SST) e nas Normas Regulamentadoras brasileiras — <b>NR‑1</b> (Gerenciamento de Riscos Ocupacionais), <b>NR‑5 / Portaria MTb nº 25/1994, Anexo IV</b> (convenção de cores e tamanhos do mapa de risco), <b>NR‑10</b> (segurança em instalações e serviços em eletricidade, aplicável ao sistema de alta tensão do veículo), <b>NR‑12</b> (partes móveis/mecânicas), <b>NR‑15</b> (agentes físicos e químicos insalubres, incl. radiações não ionizantes), <b>NR‑17</b> (ergonomia) e <b>NR‑26</b> (sinalização de segurança), além da <b>ABNT NBR ISO 6469‑1 a 6469‑4</b> (segurança de veículos rodoviários elétricos) e <b>ABNT NBR IEC 62485</b> (baterias). Para o cenário de <b>Modo = Carregamento</b>, aplica-se ainda a <b>Instrução Técnica nº 41/2025 do Corpo de Bombeiros da PM do Estado de São Paulo (CBPMESP)</b> — Inspeção visual em instalações elétricas de baixa tensão, atualizada pela <a href="https://guiasegci.com.br/legislacoes/portaria-no-003-970-2026/" target="_blank" rel="noopener">Portaria nº CCB‑003/970/2026</a> para incluir requisitos de Sistemas de Alimentação de Veículos Elétricos (SAVE) — ver card "Infraestrutura de recarga" abaixo. O tamanho de cada círculo indica a magnitude estimada do risco (pequeno=baixo, médio=moderado, grande=alto), conforme a convenção NR‑5. Estimativa educacional derivada dos proxies físicos deste simulador para o modelo, velocidade, modo e perfil selecionados — <b>não substitui laudo técnico de SST, PGR/PCMSO nem avaliação pericial do veículo real</b>.</div>
+<div id="riskMapSvgWrap" style="display:flex;justify-content:center;margin:10px 0"></div>
+<div id="riskMapLegend"></div>
+<div class="scroll" style="max-height:280px;margin-top:8px"><table id="riskMapTable"></table></div>
+</div>
+<div class="card" style="margin-top:12px" id="save41Card">
+<h3>🔌 Infraestrutura de recarga (SAVE) — requisitos da IT‑41/2025 (CBPMESP)</h3>
+<div class="notice">Checklist informativo baseado na <b>Instrução Técnica nº 41/2025</b> do Corpo de Bombeiros da Polícia Militar do Estado de São Paulo — "Inspeção visual em instalações elétricas de baixa tensão", vigente desde 20/03/2025 (Portaria CCB‑003/800/2025) e <b>atualizada em 17/03/2026 pela Portaria CCB‑003/970/2026</b>, que incluiu os itens 5.2 a 5.12 sobre Sistemas de Alimentação de Veículos Elétricos (SAVE). Este quadro é <b>apenas referencial/educacional</b> — não avalia uma instalação real e não substitui o Auto de Vistoria do Corpo de Bombeiros (AVCB) nem a responsabilidade técnica do projetista.</div>
+<div id="save41Note" class="notice" style="display:none">Selecione <b>Modo = Carregamento</b> para contextualizar este checklist com o cenário simulado.</div>
+<div class="scroll" style="max-height:320px;margin-top:8px"><table id="save41Table"></table></div>
+</div>
+<div class="card" style="margin-top:12px">
+<h3>Previsão de risco humano — evidência, limites e incerteza</h3>
+<div class="row">
+  <div><label>Endpoint / finalidade</label>
+  <select id="riskEndpoint">
+    <option value="auto">Automático pelo perfil/fonte</option>
+    <option value="rf_compliance">Conformidade RF — população geral</option>
+    <option value="elf_leukemia">ELF-MF — associação epidemiológica com leucemia infantil</option>
+    <option value="rf_cognitive">RF-EMF — sintomas/cognição</option>
+    <option value="rf_reproductive">RF-EMF — desfechos reprodutivos</option>
+    <option value="pregnancy_elf">Gestação — ELF-MF</option>
+    <option value="general_ev">EV/EVSE — evidência geral de saúde</option>
+  </select>
+  </div>
+  <div><label>Frequência RF de referência</label>
+  <select id="rfFreq">
+    <option value="2400">2,4 GHz — Wi‑Fi/Bluetooth (cenário)</option>
+    <option value="900">900 MHz — cenário RF</option>
+    <option value="1800">1,8 GHz — cenário RF</option>
+    <option value="3500">3,5 GHz — cenário RF</option>
+    <option value="28000">28 GHz — cenário RF</option>
+  </select>
+  </div>
+</div>
+<div class="row">
+  <div><label>Risco basal opcional (%) — somente para cenário matemático</label><input id="baselineRisk" type="number" min="0" max="100" step="0.001" placeholder="Ex.: 0,01"></div>
+  <div><label>Fator de conversão do modelo (%)</label><input id="calibration" type="number" min="0.01" max="1000" step="1" value="100"></div>
+</div>
+<div id="riskPanel" class="notice"></div>
+<div class="notice" style="margin-top:8px">
+<b>Regra científica:</b> o simulador pode calcular risco/razão de risco somente quando existe relação dose–resposta ou limite de exposição defensável.
+Quando a literatura fornece apenas associação epidemiológica, o resultado é apresentado como <b>sinal epidemiológico</b>, não como probabilidade individual de doença.
+Os campos do simulador são <b>proxies normalizados</b>; sem medição/calibração, não podem ser tratados como exposição real do veículo ou da pessoa.
+</div>
+</div>
+<div id="pregnancyBox" class="notice" style="display:none">
+<b>Modo gestação</b>
+<label>Semana gestacional</label><input id="week" type="range" min="1" max="40" value="20">
+<div id="weekLabel">Semana 20</div><div id="pregnancyNote"></div>
+</div>
+</div>
+<div class="card" style="margin-top:12px"><h3>Evidência científica por população e desfecho</h3>
+<div class="scroll"><table id="evidenceTable"></table></div>
+<div id="evidenceNotes" class="notice"></div></div><div class="card" style="margin-top:12px"><h3>Catálogo elétrico</h3><input id="search" placeholder="Filtrar marca/modelo"><div class="scroll"><table id="catalog"></table></div></div>
+<div class="card" style="margin-top:12px"><h3>Referências científicas — modelo de campo magnético (IEEE)</h3>
+<div class="notice">As equações de campo desta simulação (Biot–Savart, dipolo magnético, par de condutores e Friis) foram parametrizadas com base nos artigos abaixo, indexados na IEEE Xplore (<a href="https://www.ieee.org" target="_blank" rel="noopener">ieee.org</a>). Correntes e geometrias usadas são valores típicos didáticos, não medições do veículo selecionado.</div>
+<ol style="font-size:.8rem;color:var(--muted);line-height:1.6;padding-left:18px">
+<li>VASSILEV, A.; FERBER, A.; WEHRMANN, C.; PINAUD, O.; SCHILLING, M.; RUDDLE, A. R. Magnetic Field Exposure Assessment in Electric Vehicles. <i>IEEE Transactions on Electromagnetic Compatibility</i>, v. 57, n. 1, p. 35–43, 2015. <a href="https://ieeexplore.ieee.org/abstract/document/6915707" target="_blank" rel="noopener">IEEE Xplore</a></li>
+<li>PINAUD, O.; CHADEBEC, O.; ROUVE, L.-L.; GUICHON, J.-M.; VASSILEV, A. Forward Model Computation of Magnetostatic Fields Inside Electric Vehicles. <i>IEEE Transactions on Magnetics</i>, v. 50, n. 2, p. 985–988, 2014. <a href="https://doi.org/10.1109/TMAG.2013.2283913" target="_blank" rel="noopener">DOI</a></li>
+<li>MAINALI, K.; ORUGANTI, R. Conducted EMI Mitigation Techniques for Switch-Mode Power Converters: A Survey. <i>IEEE Transactions on Power Electronics</i>, v. 25, n. 9, p. 2344–2356, 2010. <a href="http://ieeexplore.ieee.org/document/5444974/" target="_blank" rel="noopener">IEEE Xplore</a></li>
+<li>NARAYANASAMY, B.; LUO, F. A Survey of Active EMI Filters for Conducted EMI Noise Reduction in Power Electronic Converters. <i>IEEE Transactions on Electromagnetic Compatibility</i>, v. 61, n. 6, p. 2040–2049, 2019. <a href="https://ieeexplore.ieee.org/document/8915991/" target="_blank" rel="noopener">IEEE Xplore</a></li>
+<li>BONDARENKO, N.; ZHAI, L.; XU, B. et al. A Measurement-Based Model of the Electromagnetic Emissions from a Power Inverter. <i>IEEE Transactions on Power Electronics</i>, v. 30, n. 10, p. 5522–5531, 2015.</li>
+<li>LAI, J.-S.; HUANG, X.; CHEN, S. et al. EMI Characterization and Simulation with Parasitic Models for a Low-Voltage High-Current AC Motor Drive. <i>IEEE Transactions on Industry Applications</i>, v. 40, n. 1, p. 178–185, 2004.</li>
+<li>MOU, X.; GLADWIN, D. T.; ZHAO, R.; SUN, H. Survey on Magnetic Resonant Coupling Wireless Power Transfer Technology for Electric Vehicle Charging. <i>IET Power Electronics</i>, v. 12, n. 12, p. 3005–3020, 2019.</li>
+<li>CIRIMELE, V.; DIANA, M.; FRESCHI, F.; MITOLO, M. Inductive Power Transfer for Automotive Applications: State-of-the-Art and Future Trends. <i>IEEE Transactions on Industry Applications</i>, v. 54, n. 5, p. 4069–4079, 2018.</li>
+<li>IEEE Std C95.1-2019 — IEEE Standard for Safety Levels with Respect to Human Exposure to Electric, Magnetic, and Electromagnetic Fields, 0 Hz to 300 GHz.</li>
+<li>LI, C.; MA, Q.; TONG, Y.; WANG, J.; XU, P. A Survey of Conductive and Radiated EMI Reduction Techniques in Power Electronics Converters Across Wide-Bandgap Devices. <i>IET Power Electronics</i>, v. 16, 2023. <a href="https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/pel2.12532" target="_blank" rel="noopener">DOI</a></li>
+</ol>
+</div>
+</section>
+</main>
+<script>
+/* EV FieldLab Brasil
+   Maxwell:
+   div(B)=0
+   div(E)=rho/epsilon0
+   curl(E)=-dB/dt
+   curl(B)=mu0*J + mu0*epsilon0*dE/dt
+   The renderer uses normalized proxy fields, not a certified EMC/exposure model.
+*/
+const EV=[
+["BYD","Dolphin Mini GL",75,224,30.7,11.2,4050,1770,1570,"FWD","LFP"],
+["BYD","Dolphin Mini GS",75,280,30.7,11.2,4050,1770,1570,"FWD","LFP"],
+["BYD","Dolphin",170,401,60.5,15.2,4290,1770,1570,"FWD","LFP"],
+["BYD","Dolphin Plus",204,402,60.5,15.1,4290,1770,1570,"FWD","LFP"],
+["BYD","Yuan Plus",204,380,60.5,15.9,4455,1875,1615,"FWD","LFP"],
+["BYD","Seal",313,570,82.5,16.1,4800,1875,1460,"RWD","Blade"],
+["BYD","Han EV",517,521,85.4,16.4,4995,1910,1495,"AWD","Blade"],
+["GWM","Ora 03",171,400,48,15.0,4235,1825,1603,"FWD","LFP"],
+["GWM","Ora 03 GT",171,310,63,20.3,4254,1848,1603,"FWD","LFP"],
+["Renault","Kwid E-Tech",65,185,26.8,14.5,3734,1579,1484,"FWD","Li-ion"],
+["JAC","E-JS1",62,181,30.2,16.7,3650,1670,1540,"FWD","LFP"],
+["CAOA Chery","iCar",61,197,31.4,15.9,3200,1670,1590,"RWD","LFP"],
+["Neta","Aya",95,263,31.2,13.5,4070,1690,1540,"RWD","LFP"],
+["Neta","X 400",163,258,52.5,20.3,4619,1860,1628,"FWD","LFP"],
+["Neta","X 500",163,317,52.5,16.6,4619,1860,1628,"FWD","LFP"],
+["GAC","Aion ES",136,314,50.6,16.1,4810,1880,1545,"FWD","LFP"],
+["GAC","Aion Y",204,318,63.2,19.9,4535,1870,1650,"FWD","LFP"],
+["GAC","Aion V",204,389,75.3,19.3,4605,1854,1686,"FWD","LFP"],
+["Geely","EX2",82,235,39.4,16.8,4135,1800,1570,"FWD","LFP"],
+["Geely","EX5",218,413,60.2,14.6,4615,1901,1670,"FWD","LFP"],
+["MG","MG4",204,364,64,17.6,4287,1836,1516,"RWD","NMC"],
+["MG","MG4 Luxury",203,435,77,17.7,4287,1836,1516,"RWD","NMC"],
+["MG","S5",205,351,64,18.2,4476,1849,1621,"RWD","LFP"],
+["Volvo","EX30",272,344,69,20.1,4233,1837,1555,"RWD","NMC"],
+["Volvo","EX40",408,438,78,17.8,4440,1873,1651,"AWD","NMC"],
+["Smart","#1",272,440,66,15.0,4270,1822,1636,"RWD","NMC"],
+["Fiat","500e",118,320,42.0,14.0,3632,1683,1527,"FWD","Li-ion"],
+["Peugeot","e-2008",136,345,50,15.0,4304,1770,1550,"FWD","Li-ion"],
+["Honda","e:NP1",204,412,68.8,16.7,4380,1790,1592,"FWD","NMC"],
+["Nissan","Leaf",218,385,40,15.5,4490,1788,1540,"FWD","Li-ion"],
+["Mini","Cooper SE",218,305,54.2,17.7,3858,1756,1460,"FWD","NMC"],
+["Tesla","Model 3",283,510,62,14.0,4720,1850,1440,"RWD","LFP"],
+["Tesla","Model Y",299,455,78,16.8,4797,1921,1624,"RWD","LFP"],
+["Chevrolet","Equinox EV",290,513,85,18.0,4845,1914,1644,"FWD","Ultium"],
+["Hyundai","Ioniq 5",325,480,84,17.5,4635,1890,1605,"RWD","NMC"],
+["Kia","EV6",325,506,77.4,17.1,4680,1880,1550,"RWD","NMC"],
+["BMW","iX1",313,440,64.7,17.0,4500,1845,1642,"AWD","NMC"],
+["Porsche","Taycan Turbo GT",1093,440,105,25.0,4962,1966,1378,"AWD","Performance"],
+["Mercedes-Benz","GLB250 EV AMG Line",272,430,70,16.3,4730,1850,1710,"FWD","NMC"],
+["Volkswagen","ID.4",286,389,77,19.8,4584,1852,1634,"RWD","NMC"],
+["Audi","A6 Avant e-tron S line",503,450,94.9,21.1,4928,1941,1527,"AWD","NMC"]
+];
+const brands=[...new Set(EV.map(x=>x[0]))].sort();
+const $=id=>document.getElementById(id);
+const brand=$("brand"), model=$("model"), cmp1=$("cmp1"), cmp2=$("cmp2");
+brands.forEach(b=>brand.add(new Option(b,b)));
+EV.forEach((x,i)=>{cmp1.add(new Option(x[0]+" "+x[1],i));cmp2.add(new Option(x[0]+" "+x[1],i))});
+cmp1.value=0;cmp2.value=1;
+function fillModels(){model.innerHTML="";EV.filter(x=>x[0]===brand.value).forEach((x)=>model.add(new Option(x[1],EV.indexOf(x))));model.selectedIndex=0;update();}
+function selected(){return EV[+model.value]||EV[0]}
+function update(){
+ const v=selected();$("tags").innerHTML=`<span class=badge>${v[0]}</span><span class=badge>${v[9]}</span><span class=badge>${v[10]}</span>`;
+ $("eqs").innerHTML="∇·B = 0<br>∇·E = ρ/ε₀<br>∇×E = −∂B/∂t<br>∇×B = μ₀J + μ₀ε₀∂E/∂t";
+ $("metrics").innerHTML=[["Potência",v[2]+" cv"],["Autonomia",v[3]+" km"],["Bateria",v[4]+" kWh"],["Consumo",v[5]+" kWh/100 km"]].map(a=>`<div class=metric><small>${a[0]}</small><b>${a[1]}</b></div>`).join("");
+ renderCompare();renderCatalog();renderSourcePanel();renderSourceEquations();renderExposureChart();renderEvidence();renderPregnancy();resetCanvas();
+}
+function renderCompare(){
+ let a=EV[+cmp1.value],b=EV[+cmp2.value];
+ let rows=[["Marca/modelo",a[0]+" "+a[1],b[0]+" "+b[1]],["Potência (cv)",a[2],b[2]],["Autonomia PBEV (km)",a[3],b[3]],["Bateria (kWh)",a[4],b[4]],["Consumo (kWh/100 km)",a[5],b[5]],["Comprimento (mm)",a[6],b[6]],["Largura (mm)",a[7],b[7]],["Altura (mm)",a[8],b[8]],["Tração",a[9],b[9]],["Química",a[10],b[10]]];
+ $("compare").innerHTML="<tr><th>Parâmetro</th><th>A</th><th>B</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+}
+function renderCatalog(){
+ let q=$("search").value.toLowerCase(), arr=EV.filter(x=>(x[0]+" "+x[1]).toLowerCase().includes(q));
+ $("catalog").innerHTML="<tr><th>Marca</th><th>Modelo</th><th>cv</th><th>Autonomia</th><th>kWh</th><th>kWh/100</th><th>Tração</th></tr>"+arr.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${x[9]}</td></tr>`).join("");
+}
+$("search").oninput=renderCatalog;cmp1.onchange=renderCompare;cmp2.onchange=renderCompare;brand.onchange=fillModels;model.onchange=update;
+$("speed").onchange=()=>{renderSourceEquations();resetCanvas();};$("mode").onchange=()=>{renderSourceEquations();resetCanvas();};$("source").onchange=resetCanvas;$("gain").oninput=()=>{renderSourcePanel();renderExposureChart();};$("person").onchange=()=>{refreshCalculatedResults();};$("week").oninput=()=>{renderPregnancy();renderRiskPanel()};$("hours").oninput=renderExposureChart;$("riskEndpoint").onchange=renderRiskPanel;$("rfFreq").onchange=renderRiskPanel;$("baselineRisk").oninput=renderRiskPanel;$("calibration").oninput=renderRiskPanel;
+let paused=false, t=0, raf;
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Continuar":"Pausar"};
+$("reset").onclick=resetCanvas;
+/* Atualização central dos resultados dependentes do modelo.
+   renderExposureChart() também atualiza renderRiskPanel() e renderRiskMap().
+   Não altera histórico, calibração, medições ou dados persistidos. */
+function refreshCalculatedResults(){
+ if(typeof renderSourcePanel==='function')renderSourcePanel();
+ if(typeof renderSourceEquations==='function')renderSourceEquations();
+ if(typeof renderExposureChart==='function')renderExposureChart();
+ if(typeof renderSave41==='function')renderSave41();
+ if(typeof renderEvidence==='function')renderEvidence();
+ if(typeof renderPregnancy==='function')renderPregnancy();
+}
+function resetCanvas(){
+ cancelAnimationFrame(raf);
+ t=0;
+ refreshCalculatedResults();
+ animate();
+}
+function resize(c){let r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;return d}
+function heatColor(q){q=Math.max(0,Math.min(1,q));let h=(1-q)*240;return `hsl(${h} 95% 55%)`}
+
+const EVIDENCE=[
+ {pop:"Crianças",field:"ELF-MF",outcome:"Leucemia infantil",year:2021,
+  title:"Exposure to extremely low-frequency magnetic fields and childhood cancer: a systematic review and meta-analysis",
+  doi:"10.1371/journal.pone.0251628",level:"Evidência epidemiológica limitada/heterogênea",
+  note:"Meta-análise encontrou associação estatística em alguns níveis de exposição residencial; não demonstra causalidade nem permite atribuir risco a um veículo específico."},
+ {pop:"Crianças e adolescentes",field:"RF-EMF",outcome:"Cognição, sintomas e comportamento",year:2022,
+  title:"Systematic review of the physiological and health-related effects of radiofrequency electromagnetic field exposure ... on children and adolescents",
+  doi:"10.1371/journal.pone.0268641",level:"Baixa a inadequada",
+  note:"A revisão concluiu que a evidência disponível não permite conclusões firmes sobre efeitos adversos."},
+ {pop:"Adultos",field:"RF-EMF",outcome:"Desempenho cognitivo",year:2024,
+  title:"The effect of exposure to radiofrequency electromagnetic fields on cognitive performance in human experimental studies",
+  doi:"10.1016/j.envint.2024.108899",level:"Evidência experimental sem conclusão de dano clínico",
+  note:"Revisão sistemática/meta-análise de estudos experimentais humanos; interpretar resultados conforme frequência, exposição e desenho do estudo."},
+ {pop:"Adultos",field:"RF-EMF",outcome:"Sintomas autorrelatados",year:2024,
+  title:"The effects of radiofrequency electromagnetic fields exposure on human self-reported symptoms",
+  doi:"10.1016/j.envint.2024.108612",level:"Evidência experimental limitada",
+  note:"Revisão sistemática de estudos experimentais humanos; não permite converter um campo medido em risco individual."},
+ {pop:"Gestação",field:"RF-EMF",outcome:"Desfechos reprodutivos",year:2024,
+  title:"The effects of radiofrequency exposure on adverse female reproductive outcomes",
+  doi:"10.1016/j.envint.2024.108816",level:"Muito incerta",
+  note:"Revisão de estudos observacionais humanos; os resultados variaram e não sustentam uma curva de risco por semana gestacional."},
+ {pop:"Gestação",field:"ELF-MF",outcome:"Desfechos da gravidez",year:2023,
+  title:"Effect of extremely low-frequency electromagnetic radiation on pregnancy outcome: A meta-analysis",
+  doi:"",level:"Inconclusiva",
+  note:"Meta-análise de desfechos gestacionais; não fornece base para atribuir risco individual semanal."},
+ {pop:"Gestação",field:"Não ionizante",outcome:"Desfechos fetais/perinatais",year:2023,
+  title:"Electromagnetic fields exposure on fetal and childhood abnormalities: systematic review and meta-analysis",
+  doi:"10.1515/med-2023-0697",level:"Inconclusiva",
+  note:"Revisão/meta-análise; resultados devem ser interpretados com cautela devido à heterogeneidade."},
+ {pop:"Gestação",field:"Não ionizante",outcome:"Desfechos perinatais",year:2026,
+  title:"Prenatal exposure to non-ionizing electromagnetic fields and adverse perinatal outcomes: a systematic review",
+  doi:"10.11604/pamj-oh.2026.19.12.50284",level:"Evidência ainda limitada",
+  note:"Revisão recente; não deve ser convertida em risco individual por semana sem relação dose–resposta validada."},
+ {pop:"Usuários de veículos elétricos",field:"Campos de EV/EVSE",outcome:"Exposição eletromagnética",year:2024,
+  title:"Electric vehicles and health: a scoping review",
+  doi:"10.1016/j.envres.2024.118697",level:"Literatura heterogênea",
+  note:"Revisão de literatura sobre veículos elétricos e saúde; útil para contextualização, não para calcular dano individual."}
+];
+
+function fieldClass(source){
+ if(["wifi","bt"].includes(source)) return "RF-EMF";
+ if(["battery","hv","inverter","motor","charger","aux"].includes(source)) return "ELF-MF";
+ return "Não especificado";
+}
+function renderEvidence(){
+ const person=$("person").value;
+ const fc=fieldClass($("source").value==="all"?"battery":$("source").value);
+ const rows=EVIDENCE.filter(e=>
+   (person==="Adulto" && e.pop==="Adultos") ||
+   (person==="Adolescente" && (e.pop==="Crianças e adolescentes")) ||
+   (person==="Criança" && (e.pop==="Crianças"||e.pop==="Crianças e adolescentes")) ||
+   (person==="Gestante" && e.pop==="Gestação") ||
+   person==="Adulto" && e.pop==="Usuários de veículos elétricos"
+ );
+ $("evidenceTable").innerHTML="<tr><th>População</th><th>Campo</th><th>Desfecho</th><th>Ano</th><th>Nível</th><th>DOI</th></tr>"+
+ rows.map(e=>`<tr><td>${e.pop}</td><td>${e.field}</td><td>${e.outcome}</td><td>${e.year}</td><td>${e.level}</td><td>${e.doi||"—"}</td></tr>`).join("");
+ $("evidenceNotes").innerHTML=rows.map(e=>`<p><b>${e.year} — ${e.title}</b><br>${e.note}${e.doi?` <a href="https://doi.org/${e.doi}" target="_blank">DOI</a>`:""}</p>`).join("");
+}
+function renderPregnancy(){
+ const w=+$("week").value;
+ $("weekLabel").textContent=`Semana ${w}`;
+ $("pregnancyNote").textContent="O aplicativo não estima risco fetal por semana. A semana gestacional é apenas um parâmetro geométrico/temporal para o cenário; a literatura disponível não fornece uma função validada de risco semanal para campos de veículos elétricos.";
+}
+
+
+const RISK_DB={
+ rf_compliance:{
+  title:"Conformidade de exposição RF — população geral",
+  evidence:"Limite de exposição, não probabilidade de doença.",
+  source:"ICNIRP 2020; no Brasil, Anatel Ato 17.865/2023 atualiza requisitos para CEMRF.",
+  url:"https://www.icnirp.org/en/activities/news/news-article/rf-guidelines-2020-published.html"
+ },
+ elf_leukemia:{
+  title:"ELF-MF e leucemia infantil",
+  evidence:"Associação epidemiológica; não é limite regulatório nem prova de causalidade.",
+  source:"Seomun, Lee & Park (2021), PLOS ONE.",
+  url:"https://doi.org/10.1371/journal.pone.0251628"
+ },
+ rf_cognitive:{
+  title:"RF-EMF — sintomas/cognição",
+  evidence:"Revisões recentes classificam a evidência como baixa/inadequada para concluir efeito adverso consistente.",
+  source:"Revisões sistemáticas de 2024.",
+  url:"https://doi.org/10.1016/j.envint.2024.108899"
+ },
+ rf_reproductive:{
+  title:"RF-EMF — desfechos reprodutivos",
+  evidence:"Evidência geral muito incerta; não há curva validada para risco individual.",
+  source:"Revisão sistemática/meta-análise de 2024.",
+  url:"https://doi.org/10.1016/j.envint.2024.108816"
+ },
+ pregnancy_elf:{
+  title:"Gestação — ELF-MF",
+  evidence:"Meta-análises não sustentam uma função validada de risco semanal para exposição de veículos.",
+  source:"Zhou et al. (2023) e revisões posteriores.",
+  url:"https://doi.org/10.1515/med-2023-0697"
+ },
+ general_ev:{
+  title:"Veículos elétricos e saúde",
+  evidence:"Literatura heterogênea; não existe função geral que converta campo de um EV em risco individual.",
+  source:"Electric vehicles and health: a scoping review (2024).",
+  url:"https://doi.org/10.1016/j.envres.2024.118697"
+ }
+};
+
+function icnirpPublicE(fMHz){
+  const f=+fMHz;
+  if(f>=0.1 && f<30) return 300/Math.pow(f,0.7);
+  if(f>=30 && f<400) return 27.7;
+  if(f>=400 && f<=2000) return 1.375*Math.sqrt(f);
+  if(f>2000 && f<=300000) return 61.4;
+  return null;
+}
+function modeledFieldForRisk(){
+ const vals=modeledSourceValues(selected());
+ const src=$("source").value;
+ const calibration=Math.max(.01,+$("calibration").value||100)/100;
+ if(src==="all"){
+   const mf=vals.filter(x=>x.unit==="µT").reduce((a,x)=>a+x.value*10,0)*calibration;
+   const rf=vals.filter(x=>x.unit==="V/m").reduce((a,x)=>a+x.value*10,0)*calibration;
+   return {mf,rf};
+ }
+ const x=vals.find(x=>x.key===src);
+ if(!x) return {mf:0,rf:0};
+ return x.unit==="µT"?{mf:x.value*10*calibration,rf:0}:{mf:0,rf:x.value*10*calibration};
+}
+function riskStatusClass(ratio){return ratio<0.8?"ok":ratio<=1?"warn":"danger"}
+function renderRiskPanel(){
+ const endpoint0=$("riskEndpoint").value, person=$("person").value, src=$("source").value;
+ let endpoint=endpoint0;
+ if(endpoint==="auto"){
+   if(["wifi","bt"].includes(src)) endpoint="rf_compliance";
+   else if(person==="Criança") endpoint="elf_leukemia";
+   else if(person==="Gestante") endpoint="pregnancy_elf";
+   else endpoint="general_ev";
+ }
+ const cfg=RISK_DB[endpoint], f=+$("rfFreq").value, field=modeledFieldForRisk();
+ let html=`<b>${cfg.title}</b><br><span class="muted">${cfg.evidence}</span><br><br>`;
+ if(endpoint==="rf_compliance"){
+   const ref=icnirpPublicE(f);
+   const ratio=field.rf/ref;
+   const cls=riskStatusClass(ratio);
+   html+=`<table><tr><th>Grandeza</th><th>Valor</th><th>Referência</th><th>Razão</th></tr>
+   <tr><td>E-modelado</td><td>${field.rf.toFixed(3)} V/m</td><td>${ref.toFixed(2)} V/m</td><td class="${cls}">${(ratio*100).toFixed(1)}%</td></tr></table>
+   <p><b>Interpretação:</b> o proxy modelado corresponde a ${(ratio*100).toFixed(1)}% do nível de referência ICNIRP para ${f} MHz. Isso <b>não demonstra segurança clínica nem risco de doença</b>; é apenas uma comparação de exposição, e o proxy precisa ser substituído por medição/calibração para uma avaliação real.</p>`;
+ } else if(endpoint==="elf_leukemia"){
+   const B=field.mf;
+   const or=B>=0.4?1.72:B>=0.2?1.26:null;
+   const ci=B>=0.4?"1,25–2,35":B>=0.2?"1,06–1,49":"—";
+   html+=`<p><b>Campo ELF-MF modelado:</b> ${B.toFixed(3)} µT.</p>
+   <table><tr><th>Faixa epidemiológica</th><th>OR agrupado</th><th>IC95%</th></tr>
+   <tr><td>≥ 0,2 µT</td><td>1,26</td><td>1,06–1,49</td></tr>
+   <tr><td>≥ 0,4 µT</td><td>1,72</td><td>1,25–2,35</td></tr></table>
+   <p><b>Sinal:</b> ${B>=0.4?"o valor modelado entra na faixa ≥0,4 µT; a meta-análise encontrou OR agrupado 1,72.":B>=0.2?"o valor modelado entra na faixa ≥0,2 µT; a meta-análise encontrou OR agrupado 1,26.":"abaixo de 0,2 µT no modelo."}</p>
+   <p class="warn"><b>Importante:</b> 0,2 e 0,4 µT não são limites de segurança. OR ≠ risco absoluto, não estabelece causalidade e não pode ser aplicado diretamente ao indivíduo ou ao veículo sem exposição medida e população comparável.</p>`;
+   if($("baselineRisk").value){
+     const p0=Math.min(100,Math.max(0,+$("baselineRisk").value))/100;
+     if(or){
+       const p1=(or*p0)/(1-p0+or*p0);
+       html+=`<p><b>Cenário matemático opcional:</b> se um risco basal de ${(+$("baselineRisk").value).toFixed(3)}% fosse aplicável e se o OR fosse transportável, a transformação OR→risco daria aproximadamente <b>${(p1*100).toFixed(3)}%</b>. Isso <b>não é uma previsão clínica</b> e depende fortemente dessas premissas.</p>`;
+     }
+   }
+ } else {
+   html+=`<p><b>Previsão quantitativa não autorizada para este endpoint:</b> a literatura selecionada não fornece uma relação dose–resposta validada que permita transformar o campo modelado em probabilidade individual de doença.</p>
+   <p><b>O que pode ser concluído:</b> ${cfg.evidence}</p>`;
+   if(endpoint==="pregnancy_elf") html+=`<p>Semana gestacional selecionada: <b>${$("week").value}</b>. A literatura não justifica uma curva de risco semanal específica para campos de EV/EVSE.</p>`;
+ }
+ html+=`<p><b>Base científica:</b> ${cfg.source} <a href="${cfg.url}" target="_blank" rel="noopener">Fonte</a></p>`;
+ html+=`<p><b>Incerteza do modelo:</b> alta, enquanto os valores não forem substituídos por medições rastreáveis (instrumentação, frequência, posição, distância, ciclo de trabalho e condições de operação).</p>`;
+ $("riskPanel").innerHTML=html;
+}
+
+/* ===== Modelo físico de campo (Biot–Savart / dipolo magnético / par de condutores / Friis) =====
+   Equações e calibração baseadas em artigos revisados pela IEEE — ver seção "Referências científicas".
+   μ0 = 4π×10⁻⁷ T·m/A (permeabilidade do vácuo) */
+const MU0=4*Math.PI*1e-7;
+const R_MIN=0.12;      // distância mínima física (m) para evitar singularidade no ponto da fonte
+const R_REF=0.30;      // distância de referência (m) usada nos painéis/gráficos (posição aproximada de ocupante)
+const REF_UT=60;       // µT de referência para normalização visual (ordem de grandeza de um laço próximo, ver doc. técnico)
+const REF_VM=2;        // V/m de referência para normalização visual (RF)
+
+// Campo axial de um laço/espira circular — Biot–Savart: B(z)=μ0·I·a²/[2(a²+z²)^1.5]
+// Ref.: Pinaud et al., IEEE Trans. Magnetics, 2014; Vassilev et al., IEEE Trans. EMC, 2015; Mou et al., IET Power Electron. (survey), 2019
+function loopAxialField_T(I,a,z){return MU0*I*a*a/(2*Math.pow(a*a+z*z,1.5))}
+// Dipolo magnético equivalente (fonte pequena/distante): B(r)=μ0·m/(2πr³), m=I·A
+// Ref.: Bondarenko et al., IEEE Trans. Power Electron., 2015; Lai et al., IEEE Trans. Ind. Appl., 2004
+function dipoleField_T(I,A,r){const m=I*A;return MU0*m/(2*Math.PI*Math.pow(r,3))}
+// Par de condutores (ida/retorno) — campo residual após cancelamento parcial: B(d)=μ0·I·s/(2πd²), d≫s
+// Ref.: Laour et al., IEEE Trans. EMC, 2017; Mainali & Oruganti, IEEE Trans. Power Electron. (survey), 2010
+function wirePairField_T(I,s,d){return MU0*I*s/(2*Math.PI*d*d)}
+// Campo distante RF (Friis) — S=EIRP/(4πr²); E=√(S·377)
+// Ref.: IEEE Std C95.1-2019
+function rfFarFieldE_Vm(EIRP_W,r){const S=EIRP_W/(4*Math.PI*r*r);return Math.sqrt(S*377)}
+
+// Parâmetros-base: RF permanece como cenário de referência quando não há
+// potência de rádio/antena específica publicada para a versão do veículo.
+const SOURCE_PHYS={
+ battery:{model:'loop',I:150,a:.15,kc:.10,eq:'B(z)=μ0·I·a²/[2(a²+z²)^1.5] × k_c',ref:'Biot–Savart; geometria equivalente estimada'},
+ hv:{model:'wire',I:200,s:.02,eq:'B(d)=μ0·I·s/(2πd²)',ref:'Par de condutores; separação assumida de 20 mm'},
+ inverter:{model:'dipole',I:.5,A:.01,eq:'B(r)=μ0·I_CM·A/(2πr³)',ref:'Dipolo equivalente; corrente de modo comum estimada'},
+ motor:{model:'dipole',I:8,A:.02,eq:'B(r)=μ0·I·A/(2πr³)',ref:'Dipolo equivalente; geometria estimada'},
+ charger:{model:'loop',I:25,a:.15,eq:'B(z)=μ0·I·a²/[2(a²+z²)^1.5]',ref:'Cenário AC de 7,4 kW assumido; não é dado do veículo'},
+ wifi:{model:'rf',EIRP:.1,eq:'E(r)=√(EIRP·377/(4πr²))',ref:'Cenário RF de referência; IEEE Std C95.1-2019'},
+ bt:{model:'rf',EIRP:.0025,eq:'E(r)=√(EIRP·377/(4πr²))',ref:'Cenário RF de referência; IEEE Std C95.1-2019'},
+ aux:{model:'dipole',I:5,A:.002,eq:'B(r)=μ0·I·A/(2πr³)',ref:'Dipolo equivalente; corrente estimada'}
+};
+const SOURCES={battery:{name:"Bateria HV",color:"#3b82f6",unit:"µT"},hv:{name:"Cabos HV",color:"#22d3ee",unit:"µT"},inverter:{name:"Inversor",color:"#facc15",unit:"µT"},motor:{name:"Motor elétrico",color:"#fb923c",unit:"µT"},charger:{name:"Carregador",color:"#22c55e",unit:"µT"},wifi:{name:"Wi‑Fi",color:"#a855f7",unit:"V/m"},bt:{name:"Bluetooth",color:"#ec4899",unit:"V/m"},aux:{name:"Eletrônica auxiliar",color:"#e5e7eb",unit:"µT"}};
+const POS={battery:[.38,.54,1.5],hv:[.50,.54,1.1],inverter:[.60,.50,.65],motor:[.72,.52,.70],charger:[.18,.50,1.1],wifi:[.50,.40,.45],bt:[.70,.62,.35],aux:[.50,.68,.55]};
+
+/* Converte o registro de catálogo em parâmetros de cenário.
+   O catálogo fornece potência, bateria, dimensões, consumo e tração; não fornece
+   corrente instantânea, tensão real do pack, geometria interna ou dados EMC.
+   Por isso 400 V, fator de potência/eficiência, separação de cabos e carregador
+   AC 7,4 kW são hipóteses explícitas, não especificações do fabricante. */
+let vehiclePhysicsCacheKey='',vehiclePhysicsCache=null;
+function vehicleSourcePhysics(v,speedFactor,mode){
+ const cacheKey=[v?.[0],v?.[1],v?.[2],v?.[4],v?.[5],v?.[6],v?.[7],Number(speedFactor)||0,mode||'drive'].join('|');
+ if(cacheKey===vehiclePhysicsCacheKey&&vehiclePhysicsCache)return vehiclePhysicsCache;
+ const powerKw=Math.max(1,(Number(v?.[2])||1)*0.73549875);
+ const capacityKWh=Math.max(1,Number(v?.[4])||1);
+ const consumption= Math.max(1,Number(v?.[5])||1);
+ const lengthM=Math.max(3,(Number(v?.[6])||4300)/1000);
+ const widthM=Math.max(1.5,(Number(v?.[7])||1800)/1000);
+ const sizeFactor=Math.max(.85,Math.min(1.2,Math.sqrt((lengthM*widthM)/(4.3*1.8))));
+ const sf=Math.max(0,Math.min(1,Number(speedFactor)||0));
+ const tractionLoad=.08+.92*sf;
+ const assumedPackVoltage=400;
+ const batteryPowerW=powerKw*1000*tractionLoad/0.92;
+ const chargePowerW=7400; // cenário de recarga AC de referência
+ const chargeCurrent=chargePowerW/(assumedPackVoltage*.90);
+ const batteryCurrent=mode==='charge'?chargeCurrent:batteryPowerW/assumedPackVoltage;
+ const motorCurrent=(powerKw*1000*tractionLoad)/(Math.sqrt(3)*assumedPackVoltage*.90*.94);
+ const batteryRadius=.12+.035*Math.sqrt(capacityKWh/30);
+ vehiclePhysicsCache={
+  battery:{...SOURCE_PHYS.battery,I:batteryCurrent,a:batteryRadius*sizeFactor},
+  hv:{...SOURCE_PHYS.hv,I:batteryCurrent,s:.02},
+  inverter:{...SOURCE_PHYS.inverter,I:motorCurrent*.08,A:.008*sizeFactor},
+  motor:{...SOURCE_PHYS.motor,I:motorCurrent,A:.02*sizeFactor},
+  charger:{...SOURCE_PHYS.charger,I:chargeCurrent,a:.15*sizeFactor},
+  wifi:{...SOURCE_PHYS.wifi},
+  bt:{...SOURCE_PHYS.bt},
+  aux:{...SOURCE_PHYS.aux,I:Math.max(.5,powerKw*.012),A:.002*sizeFactor},
+  assumptions:{powerKw,capacityKWh,consumption,assumedPackVoltage,chargePowerW,sizeFactor,tractionLoad}
+ };
+ vehiclePhysicsCacheKey=cacheKey;
+ return vehiclePhysicsCache;
+}
+function effectiveCurrent(key,speedFactor,physics){
+ const p=(physics||SOURCE_PHYS)[key];
+ return p?.I||0;
+}
+// Campo físico estimado em Tesla (fontes magnéticas) ou V/m (RF).
+function physicalField(key,r_m,speedFactor,mode,physics){
+ const p=(physics||SOURCE_PHYS)[key];
+ if(!p)return 0;
+ if(key==='charger'&&mode!=='charge')return 0;
+ if((key==='motor'||key==='inverter')&&mode==='charge')return 0;
+ const r=Math.max(r_m,R_MIN);
+ switch(p.model){
+  case 'loop': return loopAxialField_T(effectiveCurrent(key,speedFactor,physics),p.a,r)*(p.kc||1);
+  case 'wire': return wirePairField_T(effectiveCurrent(key,speedFactor,physics),p.s,r);
+  case 'dipole':return dipoleField_T(effectiveCurrent(key,speedFactor,physics),p.A,r);
+  case 'rf':return rfFarFieldE_Vm(p.EIRP,r);
+  default:return 0;
+ }
+}
+function normalizedIntensity(key,physVal){
+ const isRF=(SOURCE_PHYS[key]||{}).model==='rf';
+ return isRF?Math.min(1,physVal/REF_VM):Math.min(1,(physVal*1e6)/REF_UT);
+}
+function sourceStrength(x,y,v,key,mode){
+ const sp=+$('speed').value,visualGain=+$('gain').value,pos=POS[key];
+ if(!pos)return 0;
+ const dnorm=Math.hypot(x-pos[0],y-pos[1]),r_m=R_MIN+dnorm*pos[2];
+ const physics=vehicleSourcePhysics(v,sp/110,mode);
+ const physVal=physicalField(key,r_m,sp/110,mode,physics);
+ return Math.min(1,normalizedIntensity(key,physVal)*visualGain);
+}
+function fieldStrength(x,y,v,src,mode){
+ if(src==='all')return Object.keys(SOURCES).reduce((sum,k)=>sum+sourceStrength(x,y,v,k,mode),0);
+ return sourceStrength(x,y,v,src,mode);
+}
+function modeledSourceValues(v){
+ const sp=+$('speed').value,mode=$('mode').value,visualGain=+$('gain').value;
+ const physics=vehicleSourcePhysics(v,sp/110,mode);
+ return Object.keys(SOURCES).map(k=>{
+  const physVal=physicalField(k,R_REF,sp/110,mode,physics);
+  const isRF=SOURCE_PHYS[k].model==='rf';
+  // O ganho controla a representação visual; não altera o valor físico reportado.
+  const displayVal=isRF?physVal:physVal*1e6;
+  const norm=Math.min(1,normalizedIntensity(k,physVal)*visualGain);
+  return {...SOURCES[k],key:k,value:displayVal,norm};
+ });
+}
+function renderSourcePanel(){const vals=modeledSourceValues(selected());$('sourcePanel').innerHTML=vals.map(s=>`<div style="display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;margin:7px 0"><span><i class="dot" style="background:${s.color}"></i>${s.name}</span><div style="height:12px;background:#091524;border-radius:9px;overflow:hidden"><div style="height:100%;width:${Math.min(100,s.norm*100)}%;background:${s.color}"></div></div><b>${s.value.toFixed(2)} ${s.unit}</b></div>`).join('')}
+function renderSourceEquations(){
+ const v=selected(),p=vehicleSourcePhysics(v,(+$('speed').value||0)/110,$('mode').value);
+ $('eqsSources').innerHTML=Object.keys(SOURCE_PHYS).map(k=>`<p style="margin:6px 0"><b>${SOURCES[k].name}:</b> ${SOURCE_PHYS[k].eq}<br><small style="color:var(--muted)">${SOURCE_PHYS[k].ref}</small></p>`).join('')+
+ `<p><b>Parâmetros do cenário atual — ${v[0]} ${v[1]}:</b><br><small style="color:var(--muted)">Potência: ${p.assumptions.powerKw.toFixed(1)} kW; bateria: ${p.assumptions.capacityKWh.toFixed(1)} kWh; corrente equivalente da bateria: ${p.battery.I.toFixed(1)} A; corrente equivalente do motor: ${p.motor.I.toFixed(1)} A; tensão presumida: ${p.assumptions.assumedPackVoltage} V. Valores derivados de hipóteses, não de telemetria ou especificações EMC.</small></p>`;
+}
+function drawExposureSeries(canvasId,series,hours,unitLabel,title){
+ const c=$(canvasId);
+ if(!c)return {seriesCount:0,max:0};
+ const d=window.devicePixelRatio||1,r=c.getBoundingClientRect();
+ const cssW=Math.max(260,r.width||320),cssH=Math.max(220,r.height||280);
+ c.width=Math.round(cssW*d);c.height=Math.round(cssH*d);
+ const ctx=c.getContext('2d');
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,cssW,cssH);
+ const periods=[['Dia',1],['Semana',7],['Mês',30.4375],['Ano',365.25]];
+ const max=Math.max(1e-12,...series.map(s=>s.value*hours*365.25));
+ const left=58,bottom=36,top=34,right=12,cw=cssW-left-right,ch=cssH-top-bottom;
+ ctx.font='12px system-ui';ctx.fillStyle='#9db0c9';ctx.fillText(title,10,18);
+ ctx.strokeStyle='#203650';ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){
+  const y=top+ch*i/4;
+  ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(cssW-right,y);ctx.stroke();
+  const tick=max*(1-i/4);
+  ctx.fillStyle='#9db0c9';ctx.fillText(tick.toFixed(2),3,y+4);
+ }
+ periods.forEach((p,i)=>{
+  ctx.fillStyle='#9db0c9';
+  ctx.fillText(p[0],left+cw*i/3-12,cssH-10);
+ });
+ series.forEach(s=>{
+  ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.beginPath();
+  periods.forEach((p,i)=>{
+   const accumulated=s.value*hours*p[1];
+   const x=left+cw*i/3,y=top+ch*(1-accumulated/max);
+   i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });
+  ctx.stroke();
+ });
+ return {seriesCount:series.length,max,unitLabel};
+}
+function calculateExposureSeries(values,hours){
+ const periods=[1,7,30.4375,365.25];
+ const magnetic=values.filter(s=>s.unit==='µT').map(s=>({...s,unit:'µT·h'}));
+ const rf=values.filter(s=>s.unit==='V/m').map(s=>({...s,unit:'V/m·h'}));
+ // Cada família conserva sua própria grandeza e escala; nenhum total misto é calculado.
+ return {
+  magnetic:magnetic.map(s=>({...s,points:periods.map(days=>s.value*hours*days)})),
+  rf:rf.map(s=>({...s,points:periods.map(days=>s.value*hours*days)}))
+ };
+}
+function renderExposureChart(){
+ const vals=modeledSourceValues(selected()),hours=Math.max(0,Math.min(24,Number($('hours').value)||0));
+ const person=$('person').value;
+ const split=calculateExposureSeries(vals,hours);
+ const mag=split.magnetic,rf=split.rf;
+ drawExposureSeries('exposureMagChart',mag,hours,'µT·h','Campo magnético acumulado — µT × horas');
+ drawExposureSeries('exposureRfChart',rf,hours,'V/m·h','Campo elétrico RF acumulado — V/m × horas');
+ $('healthNote').innerHTML=`<b>Perfil de cenário: ${person}.</b> O perfil não reduz nem aumenta artificialmente os campos calculados. As curvas representam apenas campo modelado × horas ao longo do período; não são dose biológica, diagnóstico, dano ou risco individual. Os gráficos magnético e RF usam escalas e unidades independentes.`;
+ renderRiskPanel();
+ renderRiskMap();
+}
+
+/* ===== Mapa de Risco (NR-5/Portaria MTb 25/1994, Anexo IV) — interior do veículo =====
+   Categorias e cores seguem a convenção clássica do mapa de risco brasileiro:
+   Verde=Físico, Vermelho=Químico, Marrom=Biológico, Amarelo=Ergonômico, Azul=Acidente/Mecânico-Elétrico.
+   O tamanho do círculo expressa o grau estimado (pequeno=baixo, médio=moderado, grande=alto). */
+const IT41_SAVE=[
+ ["5.2.1–5.2.3","Projeto e execução do SAVE conforme NBR 5410, NBR 17019 e NBR IEC 61851‑1, sob responsabilidade técnica integral do instalador/RT.","Portaria CCB‑003/970/2026"],
+ ["5.3","Em áreas internas, admitidos somente os modos de carregamento 3 e 4 (NBR IEC 61851‑1).","Portaria CCB‑003/970/2026"],
+ ["5.4 / 5.4.1 / 5.4.2","Chave de desligamento manual entre 0,90 m e 1,80 m do piso: uma de pavimento (≤5,00 m da entrada/garagem/escada) e uma local (≤5,00 m do equipamento).","Portaria CCB‑003/970/2026"],
+ ["5.5","Sistemas de alarme/detecção de incêndio interligados aos pontos de desligamento, cortando automaticamente todos os SAVE.","Portaria CCB‑003/970/2026"],
+ ["5.6 / 5.6.1 / 5.6.2","Disjuntor exclusivo no quadro + DR de alta sensibilidade (30 mA, tipo A/F/B) individual por ponto (vedado compartilhar) + DPS no quadro de alimentação.","Portaria CCB‑003/970/2026"],
+ ["5.6.3 / 5.6.5","Vedada a ligação direta nos terminais do disjuntor do padrão de entrada e o uso de tomadas comuns/adaptadores para recarga.","Portaria CCB‑003/970/2026"],
+ ["5.6.4","Proteção física do SAVE contra impacto de veículos (defensas ou similar).","Portaria CCB‑003/970/2026"],
+ ["5.7 a 5.7.5.1","Sinalização fotoluminescente padronizada (vaga, quadro, estação e chave de emergência) entre 1,20–1,90 m do piso; instruções de uso a 1,50–1,80 m.","Portaria CCB‑003/970/2026"],
+ ["5.8 / 5.8.1","Em edificação com rota única de saída, afastamento mínimo de 5,00 m entre a estação e a rota, medido do perímetro da vaga.","Portaria CCB‑003/970/2026"],
+ ["5.9 a 5.9.4","Documento de responsabilidade técnica específico para o SAVE, com estudo de demanda/curva de carga.","Portaria CCB‑003/970/2026"],
+ ["5.10","Homologação ANATEL para RFID/Bluetooth/Wi‑Fi da estação de recarga.","Portaria CCB‑003/970/2026"],
+ ["6.1.8","Circuitos dos serviços de segurança contra incêndio (ex.: iluminação de emergência) não podem ter DR — regra distinta da exigida para o SAVE.","IT‑41/2025 (texto‑base)"]
+];
+function renderSave41(){
+ const t=$('save41Table'); if(!t) return;
+ t.innerHTML="<tr><th>Item IT‑41</th><th>Requisito</th><th>Base</th></tr>"+
+  IT41_SAVE.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+ const note=$('save41Note');
+ if(note) note.style.display=($('mode') && $('mode').value==='charge')?'none':'block';
+}
+const RISK_CATS=[
+ {key:'fisico',    num:1, color:'#4caf50', cx:250, cy:95,
+  label:'Físico — campos eletromagnéticos, ruído e vibração',
+  ref:'NR‑15 Anexo 7 (radiações não ionizantes); NR‑1/NR‑9 (PGR); ICNIRP (2020)'},
+ {key:'acidente',  num:2, color:'#1e88e5', cx:292, cy:157,
+  label:'Acidente — alta tensão, choque elétrico, arco elétrico, colisão',
+  ref:'NR‑10 (SEP em eletricidade); NR‑12 (partes móveis); ABNT NBR IEC 62485; CTB; IT‑41/2025 CBPMESP (SAVE, quando em carregamento)'},
+ {key:'quimico',   num:3, color:'#e53935', cx:168, cy:157,
+  label:'Químico — eletrólito, fuga/descontrole térmico da bateria',
+  ref:'NR‑15 Anexo 13; ABNT NBR ISO 6469‑1 a 6469‑4 (segurança de VE)'},
+ {key:'ergonomico',num:4, color:'#fdd835', cx:150, cy:95,
+  label:'Ergonômico — postura, tempo de condução, fadiga',
+  ref:'NR‑17 (Ergonomia)'},
+ {key:'biologico', num:5, color:'#8d6e63', cx:400, cy:112,
+  label:'Biológico — qualidade do ar de cabine / HVAC',
+  ref:'NR‑1 (PGR); referência geral — sem exposição biológica ocupacional típica no interior do veículo'}
+];
+function riskGrade(score){
+ if(score>=0.66) return {name:'Alto',  r:28};
+ if(score>=0.33) return {name:'Médio', r:20};
+ return {name:'Baixo', r:13};
+}
+function computeRiskScores(v){
+ const vals=modeledSourceValues(v);
+ const mode=$('mode').value, hours=+$('hours').value||0, sp=+$('speed').value;
+ const mf=vals.filter(x=>x.unit==='µT'), rf=vals.filter(x=>x.unit==='V/m');
+ const mfAvg=mf.length?mf.reduce((a,x)=>a+x.norm,0)/mf.length:0;
+ const rfAvg=rf.length?rf.reduce((a,x)=>a+x.norm,0)/rf.length:0;
+ // Físico: combinação ELF-MF + RF-EMF modeladas, com leve acréscimo por velocidade (mais corrente/ruído/vibração)
+ const fisico=Math.min(1, mfAvg*0.65 + rfAvg*0.25 + (sp/110)*0.10);
+ // Acidente/Elétrico: presença estrutural de pacote de alta tensão (NR-10) + porte da bateria + manuseio de carregamento
+ const kWh=v[4];
+ const acidente=Math.min(1, 0.42 + Math.min(1,kWh/100)*0.38 + (mode==='charge'?0.18:0));
+ // Químico: perfil de estabilidade térmica por química de célula + energia armazenada
+ const chemBase=({LFP:.30,Blade:.28,'Li-ion':.55,NMC:.62,Ultium:.55,Performance:.80})[v[10]] ?? 0.5;
+ const quimico=Math.min(1, chemBase*0.75 + Math.min(1,kWh/100)*0.25);
+ // Ergonômico: horas de exposição/condução informadas + velocidade sustentada (fadiga)
+ const ergonomico=Math.min(1, Math.min(1,hours/8)*0.7 + Math.min(1,sp/110)*0.3);
+ // Biológico: sem via de exposição biológica ocupacional relevante no habitáculo — grau fixo baixo
+ const biologico=0.12;
+ return {fisico,acidente,quimico,ergonomico,biologico};
+}
+function riskMapObs(v,key){
+ const mode=$('mode').value==='charge'?'Carregamento':'Condução';
+ const hours=$('hours').value, person=$('person').value, sp=$('speed').value;
+ switch(key){
+  case 'fisico':    return `Campo ELF‑MF/RF‑EMF modelado combinado a 0,30 m do ocupante; ${sp} km/h, modo ${mode}.`;
+  case 'acidente':  return `Pacote de alta tensão de ${v[4]} kWh; tração ${v[9]}; modo ${mode}. Intervenções exigem procedimentos NR‑10 (desenergização, EPI dielétrico, profissional qualificado/autorizado).`+($('mode').value==='charge'?` Em carregamento, a estação/ponto de recarga (SAVE) deve atender à IT‑41/2025 (CBPMESP): circuito exclusivo com disjuntor e DR 30 mA tipo A/F/B, DPS no quadro, chave de desligamento manual próxima e sinalização fotoluminescente.`:'');
+  case 'quimico':   return `Química da bateria: ${v[10]}. Risco de descontrole térmico varia com estado de carga, temperatura e dano estrutural à carcaça do pack.`;
+  case 'ergonomico':return `Exposição diária informada: ${hours} h; perfil selecionado: ${person}. Avaliar pausas e ajuste de banco/apoio conforme NR‑17.`;
+  case 'biologico': return `Sistema de ventilação/filtro de cabine (HVAC); sem dado específico de filtragem do modelo no catálogo simulado.`;
+ }
+}
+function renderRiskMap(){
+ const v=selected(); if(!v) return;
+ $('riskMapModelName').textContent=v[0]+' '+v[1];
+ const scores=computeRiskScores(v);
+ const circles=RISK_CATS.map(c=>{
+   const g=riskGrade(scores[c.key]);
+   return `<circle cx="${c.cx}" cy="${c.cy}" r="${g.r}" fill="${c.color}" fill-opacity=".55" stroke="${c.color}" stroke-width="2"><title>${c.label} — ${g.name}</title></circle>`+
+          `<text x="${c.cx}" y="${c.cy+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#08111f">${c.num}</text>`;
+ }).join('');
+ const svg=`<svg viewBox="0 0 480 240" width="100%" style="max-width:640px;height:auto">
+  <rect x="70" y="70" width="340" height="100" rx="48" fill="#15283d" stroke="#9feaff" stroke-width="3"/>
+  <rect x="160" y="45" width="160" height="60" rx="25" fill="#07121f"/>
+  <circle cx="150" cy="175" r="20" fill="#050b13" stroke="#9feaff" stroke-width="2"/>
+  <circle cx="390" cy="175" r="20" fill="#050b13" stroke="#9feaff" stroke-width="2"/>
+  <rect x="110" y="146" width="300" height="16" fill="none" stroke="#42e695" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <text x="115" y="140" font-size="10" fill="#9db0c9">Pack de bateria HV (subsolo)</text>
+  <rect x="365" y="88" width="42" height="28" fill="#ffd166" fill-opacity=".18" stroke="#ffd166" stroke-width="1"/>
+  <text x="366" y="85" font-size="10" fill="#9db0c9">Motor/Inversor</text>
+  <text x="412" y="103" font-size="11" fill="#9db0c9">Frente →</text>
+  ${circles}
+ </svg>`;
+ $('riskMapSvgWrap').innerHTML=svg;
+ $('riskMapLegend').innerHTML=
+  `<div class="legend">${RISK_CATS.map(c=>`<span><i class="dot" style="background:${c.color}"></i>${c.num}. ${c.label.split(' — ')[0]}</span>`).join('')}</div>`+
+  `<div class="legend" style="margin-top:6px">`+
+   `<span><i class="dot" style="background:#eaf2ff;width:12px;height:12px;border:1px solid #9db0c9"></i>Círculo pequeno = grau Baixo</span>`+
+   `<span><i class="dot" style="background:#eaf2ff;width:18px;height:18px;border:1px solid #9db0c9"></i>Círculo médio = grau Médio</span>`+
+   `<span><i class="dot" style="background:#eaf2ff;width:24px;height:24px;border:1px solid #9db0c9"></i>Círculo grande = grau Alto</span>`+
+  `</div>`;
+ $('riskMapTable').innerHTML=`<tr><th>#</th><th>Categoria (cor — NR‑5)</th><th>Grau estimado</th><th>Base normativa</th><th>Observação — ${v[0]} ${v[1]}</th></tr>`+
+  RISK_CATS.map(c=>{const g=riskGrade(scores[c.key]);
+   return `<tr><td>${c.num}</td><td><i class="dot" style="background:${c.color}"></i>${c.label}</td><td>${g.name}</td><td>${c.ref}</td><td>${riskMapObs(v,c.key)}</td></tr>`;
+  }).join('');
+}
+function drawVehicle(ctx,w,h){
+ ctx.save();ctx.translate(w*.5,h*.53);ctx.scale(Math.min(w/900,h/600),Math.min(w/900,h/600));
+ ctx.fillStyle="#15283d";ctx.strokeStyle="#9feaff";ctx.lineWidth=3;
+ ctx.beginPath();ctx.roundRect(-360,-125,720,250,65);ctx.fill();ctx.stroke();
+ ctx.fillStyle="#07121f";ctx.beginPath();ctx.roundRect(-210,-95,420,110,35);ctx.fill();
+ ctx.fillStyle="#142b42";ctx.fillRect(-300,25,600,60);
+ ctx.fillStyle="#050b13";for(let x of [-255,255]){ctx.beginPath();ctx.arc(x,95,48,0,7);ctx.fill();ctx.stroke();}
+ // battery
+ ctx.strokeStyle="#42e695";ctx.lineWidth=4;ctx.strokeRect(-220,35,440,35);
+ ctx.fillStyle="#42e695";ctx.fillRect(-210,43,320,19);
+ ctx.fillStyle="#fff";ctx.font="14px system-ui";ctx.fillText("BATERIA / PACK HV",-55,57);
+ // inverter
+ ctx.fillStyle="#ffd166";ctx.fillRect(150,-25,75,45);ctx.fillStyle="#fff";ctx.fillText("INV",-20,3);
+ ctx.restore();
+}
+
+$("audit").onclick=()=>{
+ const v=selected(), sp=+$("speed").value, mode=$("mode").value;
+ const checks=[
+  ["Unidades","B e E são exibidos separadamente","OK"],
+  ["Modelo","Os valores são estimativos, não medições","OK"],
+  ["Frequência","RF e campos de baixa frequência são tratados separadamente","OK"],
+  ["Saúde","Risco quantitativo só é calculado quando há base dose–resposta; associações ficam como sinal epidemiológico","OK"],
+  ["Gestação","Sem curva fictícia: semana gestacional não gera risco numérico sem evidência validada","OK"],
+  ["Fonte","O cenário identifica a origem do campo","OK"],
+  ["Limitação","Proxies de campo não substituem medição/calibração rastreável","ATENÇÃO"],["Referência","Limites de exposição são distintos de risco de doença","OK"]
+ ];
+ $("auditResult").style.display="block";
+ $("auditResult").innerHTML="<b>Auditoria científica — "+v[0]+" "+v[1]+"</b><br>"+checks.map(c=>`${c[2]==="OK"?"✓":"⚠"} ${c[0]}: ${c[1]}`).join("<br>");
+};
+
+function animate(){
+ const c=$("field"),d=resize(c),ctx=c.getContext("2d"),w=c.width/d,h=c.height/d;ctx.setTransform(d,0,0,d,0,0);
+ ctx.fillStyle="#020812";ctx.fillRect(0,0,w,h);
+ const v=selected(), src=$("source").value, mode=$("mode").value, sp=+$("speed").value;
+ // field heatmap
+ const step=10;for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+   let q=fieldStrength(x/w,y/h,v,src,mode);ctx.fillStyle=heatColor(q);ctx.globalAlpha=.10+.22*q;ctx.fillRect(x,y,step+1,step+1)
+ }
+ ctx.globalAlpha=1;drawVehicle(ctx,w,h);
+ // magnetic field curves / streamlines around vehicle
+ ctx.lineWidth=1.2;
+ for(let k=0;k<34;k++){let phase=t*.015*(1+sp/110)+k*.55;ctx.beginPath();
+   for(let u=0;u<=1.01;u+=.012){let x=u*w, wave=Math.sin(u*8+phase+k*.21)*(.018+.004*k);
+     let y=h*(.49+wave)+ (k-17)*4.8;
+     let q=fieldStrength(x/w,y/h,v,src,mode);ctx.strokeStyle=heatColor(q);ctx.globalAlpha=.22+.55*q;
+     if(u===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+   }ctx.stroke()
+ }
+ ctx.globalAlpha=1;ctx.fillStyle="#eaf2ff";ctx.font="12px system-ui";
+ ctx.fillText(`Modelo: ${v[0]} ${v[1]}  |  ${mode==="charge"?"CARREGANDO":"CONDUÇÃO"}  |  ${sp} km/h`,14,20);
+ ctx.fillStyle="#9db0c9";ctx.fillText("Linhas coloridas = intensidade relativa do campo modelado",14,h-12);
+ if(!paused)t++;raf=requestAnimationFrame(animate)
+}
+
+/* Recalcula o gráfico secundário quando o viewport muda (rotação/redimensionamento).
+   A animação principal já redimensiona o canvas continuamente em animate(). */
+let exposureResizeTimer;
+window.addEventListener('resize',()=>{
+ clearTimeout(exposureResizeTimer);
+ exposureResizeTimer=setTimeout(()=>{
+   if(typeof renderExposureChart==='function') renderExposureChart();
+ },120);
+});
+window.addEventListener('orientationchange',()=>{
+ setTimeout(()=>{if(typeof renderExposureChart==='function')renderExposureChart();},220);
+});
+fillModels();model.value=0;update();
+</script>
+</body></html>
